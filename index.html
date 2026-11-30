@@ -102,13 +102,15 @@ function number(v){if(v==null||v==='')return 0;const n=Number(String(v).replace(
 function toRows(table){if(!Array.isArray(table)||!table.length||!Array.isArray(table[0]))throw Error('The data response has no header row.');const h=table[0].map(x=>String(x).trim().toUpperCase());for(const k of ['NAME','FUNCTION','ROLE'])if(!h.includes(k))throw Error('Missing required column: '+k);if(new Set(h.filter(Boolean)).size!==h.filter(Boolean).length)throw Error('Duplicate column headings.');return table.slice(1).filter(r=>Array.isArray(r)&&String(r[h.indexOf('NAME')]??'').trim()).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));}
 function rank(list,key){const a=[...list].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));a.forEach((x,i)=>x[key]=i&&x.total===a[i-1].total?a[i-1][key]:i+1);return a;}
 // MM rules. The existing FN object still supplies member rules and point weights.
-const IGV_MM = {
+const IGV_TRACKS = {
   CONS: {
     pts: { APD: 4 },
+    M:  { t: [36, 48, 64] },
     TL: { t: [100, 140, 180] }
   },
   RAISING: {
     pts: { OPEN: 5 },
+    M:  { t: [30, 40, 60] },
     TL: { t: [75, 125, 175] }
   }
 };
@@ -173,17 +175,20 @@ function compute(input) {
       warnings.push('Unknown role for ' + name);
       continue;
     }
+let track = '';
+let c = FN[f];
 
-    let track = '';
-    let c = FN[f];
-    if (f === 'IGV' && role === 'TL') {
-      track = embeddedTrack || igvTrack(o.TRACK);
-      if (!track) {
-        warnings.push(name + ' needs IGV_CONS or IGV_RAISING in FUNCTION.');
-        continue;
-      }
-      c = IGV_MM[track];
-    }
+if (f === 'IGV') {
+  track = embeddedTrack || igvTrack(o.TRACK);
+
+  if (!track) {
+    warnings.push(name + ' needs IGV_CONS or IGV_RAISING in FUNCTION.');
+    continue;
+  }
+
+  c = IGV_TRACKS[track];
+}
+   
 
     const id = String(o.ID ?? '').trim() || [name.toLowerCase(), f, role].join('|');
     if (seen.has(id)) {
@@ -346,14 +351,17 @@ function how() {
       LABEL[key] + ': ' + fmt(weight) + ' pts' + (key === 'MONEY' ? ' per EGP' : '')
     ).join('<br>');
 
-    const mm = f === 'IGV'
-      ? '<b>Consideration</b><br>' + describe(IGV_MM.CONS.TL) +
-        '<br><b>Raising</b><br>' + describe(IGV_MM.RAISING.TL)
-      : describe(c.TL);
+   const describeRole = role => {
+      if (f !== 'IGV') return describe(c[role]);
+
+      return '<b>Consideration · APDs</b><br>' +
+        describe(IGV_TRACKS.CONS[role]) +
+        '<br><b>Raising · slots</b><br>' +
+        describe(IGV_TRACKS.RAISING[role]);
+    };
 
     return `<tr><td><b>${f}</b></td><td>${weights}</td>` +
-      `<td>${describe(c.M)}</td><td>${mm}</td></tr>`;
-  }).join('');
+      `<td>${describeRole('M')}</td><td>${describeRole('TL')}</td></tr>`;
 }
   function renderScenario(){const x=person();$('pitwall').hidden=!x;if(!x){$('scenario').innerHTML='';return}const keys=Object.keys(x.c.pts);$('scenario').innerHTML=`<p class="caption">Add a few results. See where you could land.</p><div class="scenario-controls">${keys.map(k=>`<div class="result-stepper"><label for="plan-${k}">+ ${esc(LABEL[k])}</label><button data-step="${k}" data-direction="-1" aria-label="Decrease extra ${LABEL[k]}">−</button><input id="plan-${k}" data-plan="${k}" type="number" min="0" max="1000000" step="${k==='MONEY'?'any':'1'}" inputmode="decimal" value="${S.plan[k]||0}" aria-label="Extra ${LABEL[k]}"><button data-step="${k}" data-direction="1" aria-label="Increase extra ${LABEL[k]}">+</button></div>`).join('')}</div><div class="scenario-result" id="scenario-result" aria-live="polite"></div><p class="simulation-note">SIMULATION / Does not change your results.<br>Everyone else's score stays fixed in this projection.</p>`;updateScenario()}
 function updateScenario(){const x=person();if(!x)return;const el=$('scenario-result');try{const p=project(x,S.plan,S.rows),target=nextTarget(p),active=Object.values(S.plan).some(n=>n>0),positions=x.rank-p.rank;el.innerHTML=`<span class="projection-label">${active?'PROJECTED FINISH':'YOUR CURRENT STARTING POINT'}</span><div class="projected-numbers"><div>${fmt(p.total)}<small>POINTS</small></div><div>#${p.rank}<small>OVERALL</small></div><div>${p.tier||'—'}<small>CLASS</small></div></div><p>${active?(positions>0?'<b>Up '+positions+' position'+(positions===1?'':'s')+'.</b> ':'<b>Keep building.</b> ')+(p.tier!==x.tier&&p.tier?'<b>Class '+p.tier+' unlocked.</b> ':''):'Start with the + buttons or enter a number. '}${target?'Next class '+target.tier+': '+target.need.join(' + ')+ ' still needed.':'<b>Top class reached.</b>'}</p><button class="reset-plan" id="reset-plan">RESET THE PLAN ↺</button>`}catch{el.innerHTML='<p>Enter valid, non-negative numbers to run the simulation.</p>'}}
