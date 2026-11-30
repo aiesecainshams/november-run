@@ -32,7 +32,7 @@ main>.pitwall{display:grid;grid-template-columns:1fr 1.7fr;gap:0 35px;margin:0 0
 <section class="pitwall" id="pitwall" hidden><div class="section-kicker"><span>THE PIT WALL</span><span>↗</span></div><h3>WHAT'S YOUR<br>NEXT MOVE?</h3><div id="scenario"></div></section>
 <section class="duel" id="duel" hidden><div class="section-heading"><div><span class="section-index">03 / PICK A RIVAL</span><h2>MAKE IT<br><em>PERSONAL.</em></h2></div><p>Two racers. One scoreboard.<br><span>Compare points, position, and the gap.</span></p></div><div id="duel-content"></div></section>
 <section id="functions" class="function-section" hidden><div class="section-heading"><div><span class="section-index">04 / STAY IN YOUR LANE</span><h2>THE FUNCTION<br><em>TRACK.</em></h2></div><p>Different targets. Same ambition.<br><span>Role-adjusted Tier A points progress.</span></p></div><div class="track-header"><span>LANE / FUNCTION</span><span>25% <i>50%</i> 75% <i>100%</i></span><span>AVG. PROGRESS</span></div><div id="lanes"><div class="placeholder">Waiting for the functions to hit the track.</div></div><p class="section-description">Each lane averages individual points ÷ role-specific Tier A target, capped at 100% per racer. Minimum output requirements still apply to tier qualification. Select a lane to view its leaderboard.</p></section>
-<section id="rules" class="guide"><div class="section-heading"><div><span class="section-index">05 / NO GUESSWORK</span><h2>KNOW<br><em>THE RULES.</em></h2></div><div class="tier-legend"><span class="tier c">C</span><span>BUILD</span><span class="tier b">B</span><span>PUSH</span><span class="tier a">A</span><span>LEAD</span></div></div><p class="guide-intro">Every result earns points. Your points decide your position.<br>Your points <b>and required outputs</b> unlock your class.</p><details><summary>OPEN THE SCORING SHEET <span>↗</span></summary><div class="table-scroll"><table><thead><tr><th>FUNCTION</th><th>POINTS PER RESULT</th><th>MEMBER · C / B / A</th><th>TL · C / B / A</th></tr></thead><tbody id="how"></tbody></table></div></details><p class="rules-note">1 November–2 December 2026 · Cairo time. Only November results count. Class qualification requires both the points target and any minimum outputs. Pit wall projections are hypothetical and do not change the standings.</p></section>
+<section id="rules" class="guide"><div class="section-heading"><div><span class="section-index">05 / NO GUESSWORK</span><h2>KNOW<br><em>THE RULES.</em></h2></div><div class="tier-legend"><span class="tier c">C</span><span>BUILD</span><span class="tier b">B</span><span>PUSH</span><span class="tier a">A</span><span>LEAD</span></div></div><p class="guide-intro">Every result earns points. Your points decide your position.<br>Your points <b>and required outputs</b> unlock your class.</p><details><summary>OPEN THE SCORING SHEET <span>↗</span></summary><div class="table-scroll"><table><thead><tr><th>FUNCTION</th><th>POINTS PER RESULT</th><th>MEMBER · PACKAGE 1 / PACKAGE 2 / 50%</th><th>MM / TL · 25% / 50% / 100%</th></tr></thead><tbody id="how"></tbody></table></div></details><p class="rules-note">1 November–2 December 2026 · Cairo time. Use eligible paid outputs from the source sheet. Count a 50% re-APD as 0.5 APD. Round 1 registration and payment conditions apply to subsidies. Class qualification requires both the points target and any minimum outputs. Pit wall projections are hypothetical and do not change the standings.</p></section>
 <footer><a class="footer-brand" href="#overview">RUN YOUR LANE<span>↗</span></a><p>Original campaign by <strong>Ziad Sayeh</strong><br>LCVP TM & IM · AIESEC in Ain Shams University</p><span class="footer-date">01 NOV — 02 DEC / CAIRO</span></footer></main></div><div id="toast" role="status" aria-live="polite" hidden></div><script type="module">// Scoring policy carried forward from the original dashboard.
 const FN = {
   OGV: {
@@ -49,8 +49,7 @@ const FN = {
 
   IGV: {
     pts: { APD: 4, OPEN: 5 },
-    M: { t: [66, 88, 124] },
-    TL: { t: [175, 265, 355] }
+
   },
 
   IGTA: {
@@ -61,7 +60,7 @@ const FN = {
     },
     TL: {
       t: [96, 120, 168],
-      min: { OPEN: [7, 7, 9] }
+      min: { APD: [5, 8, 12], OPEN: [7, 7, 9] }
     }
   },
 
@@ -73,7 +72,7 @@ const FN = {
     },
     TL: {
       t: [135, 180, 243],
-      min: { OPEN: [10, 12, 15] }
+      min: { APD: [5, 8, 12], OPEN: [10, 12, 15] }
     }
   },
 
@@ -84,9 +83,13 @@ const FN = {
       min: { EVENT: [2, 3, 5] }
     },
     TL: {
-      t: [24, 44, 80],
-      min: { CAMPUS: [0, 1, 2] }
-    }
+  t: [24, 40, 80],
+  routes: [
+    [{ EVENT: 3 }],
+    [{ EVENT: 3, CAMPUS: 1 }, { CAMPUS: 2 }],
+    [{ EVENT: 5, CAMPUS: 2 }, { CAMPUS: 4 }]
+  ]
+}
   },
 
   BD: {
@@ -96,7 +99,7 @@ const FN = {
   }
 };
 const FUNCTIONS=['OGV','OGT','IGV','IGTA','IGTE','B2C','BD'];
-const LABEL={APD:'APDs',OPEN:'OPENs',EVENT:'Events',CAMPUS:'Campuses',MONEY:'EGP raised'};
+const LABEL={APD:'APDs',OPEN:'Slots',EVENT:'Events',CAMPUS:'Campuses',MONEY:'EGP raised'};
 const CONFIG={url:'https://script.google.com/macros/s/AKfycbzkYYTwHwt5uik2aYJVVE_mMkwuDThruBuPshPmnPvwDrK1ZlAiJM34vYbsft_wlMKmMg/exec',refresh:60000,start:Date.parse('2026-11-01T00:00:00+02:00'),end:Date.parse('2026-12-02T23:59:59+02:00')};
 function number(v){if(v==null||v==='')return 0;const n=Number(String(v).replace(/,/g,'').trim());if(!Number.isFinite(n)||n<0)throw Error('Results must be valid, non-negative numbers.');return n;}
 function toRows(table){if(!Array.isArray(table)||!table.length||!Array.isArray(table[0]))throw Error('The data response has no header row.');const h=table[0].map(x=>String(x).trim().toUpperCase());for(const k of ['NAME','FUNCTION','ROLE'])if(!h.includes(k))throw Error('Missing required column: '+k);if(new Set(h.filter(Boolean)).size!==h.filter(Boolean).length)throw Error('Duplicate column headings.');return table.slice(1).filter(r=>Array.isArray(r)&&String(r[h.indexOf('NAME')]??'').trim()).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])));}
@@ -113,18 +116,6 @@ const IGV_TRACKS = {
     M:  { t: [30, 40, 60] },
     TL: { t: [75, 125, 175] }
   }
-};
-
-FN.IGTA.TL.min = { APD: [5, 8, 12], OPEN: [7, 7, 9] };
-FN.IGTE.TL.min = { APD: [5, 8, 12], OPEN: [10, 12, 15] };
-
-FN.B2C.TL = {
-  t: [24, 40, 80],
-  routes: [
-    [{ EVENT: 3 }],
-    [{ EVENT: 3, CAMPUS: 1 }, { CAMPUS: 2 }],
-    [{ EVENT: 5, CAMPUS: 2 }, { CAMPUS: 4 }]
-  ]
 };
 
 function igvTrack(value) {
@@ -179,7 +170,12 @@ let track = '';
 let c = FN[f];
 
 if (f === 'IGV') {
-  track = embeddedTrack || igvTrack(o.TRACK);
+  const columnTrack = igvTrack(o.TRACK);
+  if (embeddedTrack && String(o.TRACK ?? '').trim() && embeddedTrack !== columnTrack) {
+    warnings.push(name + ' has inconsistent IGV track labels. Check FUNCTION and TRACK.');
+    continue;
+  }
+  track = embeddedTrack || columnTrack;
 
   if (!track) {
     warnings.push(name + ' needs IGV_CONS or IGV_RAISING in FUNCTION.');
@@ -222,8 +218,10 @@ if (f === 'IGV') {
   const rows = rank(list, 'rank');
   for (const f of FUNCTIONS) {
     const group = rows.filter(x => x.f === f);
-    rank(group, 'fnRank');
-    group.forEach(x => { x.fnCount = group.length; });
+    group.forEach((x, i) => {
+      x.fnRank = i && group[i - 1].total === x.total ? group[i - 1].fnRank : i + 1;
+      x.fnCount = group.length;
+    });
   }
   rows.forEach(x => { x.count = rows.length; });
   return { rows, warnings };
@@ -277,8 +275,7 @@ function photoPath(name) {
  const parts=words.length>1?[words[0],words[words.length-1]]:words;
  return 'photos/'+encodeURIComponent(parts.map(clean).filter(Boolean).join('-'))+'.jpg';
 }
-
-const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('en-US',{maximumFractionDigits:6}).format(n),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id),fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:6}).format,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const storage={get(k){try{return localStorage.getItem('nr_v2_'+k)}catch{return null}},set(k,v){try{localStorage.setItem('nr_v2_'+k,v)}catch{}}};
 const S={rows:[],prev:null,selected:storage.get('selected')||'',tab:'ALL',role:'ALL',tier:'ALL',query:'',page:0,size:10,busy:false,loaded:false,stale:false,receivedAt:null,generatedAt:null,previousAt:null,warnings:[],baselineWarning:null,failures:0,plan:{},rival:''};let timer,controller,toastTimer;
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4200)}
@@ -286,13 +283,21 @@ const pct=n=>fmt(Math.round(n*100)/100);
 function dateText(value){const d=new Date(value);return Number.isNaN(d.valueOf())?'unknown time':d.toLocaleString('en-GB',{timeZone:'Africa/Cairo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' Cairo'}
 function initials(s){return s.split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]||'').join('').toUpperCase()}
 function badge(t){return `<span class="tier ${t.toLowerCase()}" aria-label="${t?'Tier '+t:'No tier yet'}">${t||'–'}</span>`}
+function functionLabel(x) {
+  if (!x.track) return x.f;
+  return x.track === 'CONS' ? 'IGV · Consideration' : 'IGV · Raising';
+}
+function reward(role, tier) {
+  const i = 'CBA'.indexOf(tier);
+  return (role === 'TL' ? ['25%', '50%', '100%'] : ['Package 1', 'Package 2', '50%'])[i];
+}
 function person(){return S.rows.find(x=>x.id===S.selected)}
-function totals(){const ls=lanes(S.rows),best=ls.find(x=>x.count),active=S.rows.filter(x=>x.total>0).length;$('metric-racers').textContent=fmt(S.rows.length);$('metric-active').textContent=active+' with recorded points';$('metric-points').textContent=fmt(S.rows.reduce((s,x)=>s+x.total,0));$('metric-a').textContent=S.rows.filter(x=>x.tier==='A').length;$('metric-qualified').textContent=S.rows.filter(x=>x.tier).length+' racers have unlocked a tier';$('metric-function').textContent=best&&best.progress>0?best.f:'—';$('metric-progress').textContent=best?pct(best.progress)+'% average Tier A points progress':'Waiting for function results'}
+function totals(ls){const best=ls.find(x=>x.count),active=S.rows.filter(x=>x.total>0).length;$('metric-racers').textContent=fmt(S.rows.length);$('metric-active').textContent=active+' with recorded points';$('metric-points').textContent=fmt(S.rows.reduce((s,x)=>s+x.total,0));$('metric-a').textContent=S.rows.filter(x=>x.tier==='A').length;$('metric-qualified').textContent=S.rows.filter(x=>x.tier).length+' racers have unlocked a tier';$('metric-function').textContent=best&&best.progress>0?best.f:'—';$('metric-progress').textContent=best?pct(best.progress)+'% average Tier A points progress':'Waiting for function results'}
 function champion(){
  const old=$('champion').parentElement.querySelector('.tied');if(old)old.remove();
  const leaders=S.rows.filter(x=>x.rank===1&&x.total>0),el=$('champion');el.removeAttribute('aria-busy');
  if(!leaders.length){el.innerHTML='<div class="placeholder">The race is open. First points take the lead.</div>';return}
- const x=leaders[0];el.innerHTML=`<div class="avatar"><span aria-hidden="true">${esc(initials(x.name))}</span><img src="${esc(photoPath(x.name))}" alt="${esc(x.name)}" decoding="async" hidden></div><div class="champ-details"><h3 class="champ-name">${esc(x.name)}</h3><div class="champ-sub">${esc(x.f)} · ${x.role==='TL'?'Team leader':'Member'}${leaders.length>1?' · Joint #1':''}</div></div><div class="champ-points"><b>${fmt(x.total)}</b><span>POINTS</span></div>`;
+ const x=leaders[0];el.innerHTML=`<div class="avatar"><span aria-hidden="true">${esc(initials(x.name))}</span><img src="${esc(photoPath(x.name))}" alt="${esc(x.name)}" decoding="async" hidden></div><div class="champ-details"><h3 class="champ-name">${esc(x.name)}</h3><div class="champ-sub">${esc(functionLabel(x))} · ${x.role==='TL'?'Team leader':'Member'}${leaders.length>1?' · Joint #1':''}</div></div><div class="champ-points"><b>${fmt(x.total)}</b><span>POINTS</span></div>`;
  const photo=el.querySelector('img');photo.onload=()=>{photo.hidden=false};photo.onerror=()=>photo.remove();if(photo.complete){if(photo.naturalWidth)photo.hidden=false;else photo.remove()}
  if(leaders.length>1){const tied=document.createElement('div');tied.className='tied';tied.innerHTML='Sharing first place: '+leaders.slice(1).map(r=>`<button data-pick="${esc(r.id)}">${esc(r.name)} (${esc(r.f)})</button>`).join(' · ');el.after(tied)}
 }
@@ -302,34 +307,36 @@ function movers(){
  const gains=S.rows.filter(x=>pm.has(x.id)).map(x=>({x,d:Math.round((x.total-pm.get(x.id).total)*1e6)/1e6})).filter(x=>x.d>0).sort((a,b)=>b.d-a.d||a.x.name.localeCompare(b.x.name)).slice(0,3);
  panel.hidden=!gains.length;section.classList.toggle('podium-solo',!gains.length);
  $('baseline-label').textContent=S.previousAt?'Since '+dateText(S.previousAt):'Latest gains';
- $('movers').innerHTML=gains.map(({x,d},i)=>`<button class="mover" data-pick="${esc(x.id)}"><span>0${i+1}</span><strong>${esc(x.name)}<small>${esc(x.f)}</small></strong><b>+${fmt(d)} ↗</b></button>`).join('');
+ $('movers').innerHTML=gains.map(({x,d},i)=>`<button class="mover" data-pick="${esc(x.id)}"><span>0${i+1}</span><strong>${esc(x.name)}<small>${esc(functionLabel(x))}</small></strong><b>+${fmt(d)} ↗</b></button>`).join('');
 }
-function picker(){const options=S.rows.slice().sort((a,b)=>a.name.localeCompare(b.name));$('who').innerHTML='<option value="">Find your name…</option>'+options.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.f)} · ${x.role==='TL'?'TL':'Member'}</option>`).join('');$('who').value=person()?S.selected:''}
-function myRace(){const x=person();if(!x){$('me').innerHTML='<div class="personal-empty"><span aria-hidden="true">↗</span><p>Choose your name to see your points, class and next target.</p></div>';return}const target=nextTarget(x),progress=Math.min(100,x.total/x.rc.t[2]*100),above=S.rows.filter(a=>a.total>x.total).sort((a,b)=>a.total-b.total)[0]; const need = target?.need || []; const raw=Object.entries(x.c.pts).map(([k,p])=>`<div class="output"><span>${esc(LABEL[k])}</span><b>${fmt(x.raw[k])} <small>× ${fmt(p)} pts</small></b></div>`).join('');$('me').innerHTML=`<h3 class="personal-name">${esc(x.name)}</h3><div class="personal-meta">${esc(x.f)} · ${x.role==='TL'?'Team leader':'Member'}</div><div class="personal-score"><b>${fmt(x.total)}<small>TOTAL POINTS</small></b>${badge(x.tier)}</div><div class="progress-caption"><span>Tier A points progress</span><b>${pct(progress)}%</b></div><div class="bar" role="progressbar" aria-label="Tier A points progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div><div class="tier-stops">${x.rc.t.map((n,i)=>`<span>${'CBA'[i]} · ${fmt(n)} pts</span>`).join('')}</div><div class="target"><span>${target?'NEXT UP · TIER '+target.tier:'TIER A UNLOCKED'}</span>${target?need.map(n=>`<b>${esc(n)}</b>`).join(' + ')+'<small>Points and required outputs must both be met.</small>':'<b>Top tier reached. Keep setting the pace.</b>'}</div><div class="rank-pair"><div><span>OVERALL POSITION</span><b>#${x.rank}</b> <small>/ ${x.count}</small></div><div><span>${esc(x.f)} POSITION</span><b>#${x.fnRank}</b> <small>/ ${x.fnCount}</small></div></div><div class="outputs">${raw}</div><div class="chase">${above?`<b>${fmt(above.total-x.total)} ${above.total-x.total===1?'point':'points'}</b> to tie ${esc(above.name)} (#${above.rank}). ${passText(x,above.total-x.total)}`:x.total>0?'<b>At the front of the race.</b> Keep the momentum going.':'Your first result puts points on the board.'}</div><button class="quiet share" id="share">Copy my race summary ↗</button><button class="bib-download" id="download-bib">DOWNLOAD MY RACE BIB ↙</button>`}
-function unit(k,n){return n===1?({APD:'APD',OPEN:'OPEN',EVENT:'Event',CAMPUS:'Campus',MONEY:'EGP raised'}[k]):LABEL[k]}
-function passText(x,gap){return Object.entries(x.c.pts).map(([k,p])=>{const n=Math.floor(Number((gap/p).toFixed(6)))+1;return fmt(n)+' '+unit(k,n)}).join(' or ')+' to pass on points.'}
-function filtered(){const key=S.tab==='ALL'?'rank':'fnRank';return S.rows.filter(x=>(S.tab==='ALL'||x.f===S.tab)&&(S.role==='ALL'||x.role===S.role)&&(S.tier==='ALL'||(S.tier==='NONE'?!x.tier:x.tier===S.tier))&&[x.name,x.f,x.role].join(' ').toLowerCase().includes(S.query.toLowerCase())).sort((a,b)=>a[key]-b[key]||a.name.localeCompare(b.name))}
-function leaderboard(){document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.fn===S.tab);b.setAttribute('aria-pressed',String(b.dataset.fn===S.tab))});const list=filtered(),pages=Math.max(1,Math.ceil(list.length/S.size));S.page=Math.min(S.page,pages-1);const part=list.slice(S.page*S.size,(S.page+1)*S.size),key=S.tab==='ALL'?'rank':'fnRank',pm=S.prev?new Map(S.prev.map(x=>[x.id,x])):null;$('rows').innerHTML=part.length?part.map(x=>{const prev=pm?.get(x.id),movement=prev?prev[key]-x[key]:0;return `<tr class="${x.id===S.selected?'selected':''}"><td class="rank ${x[key]===1?'first':''}">${String(x[key]).padStart(2,'0')}${movement?`<small class="${movement<0?'down':''}" title="Position change since saved snapshot">${movement>0?'↑':'↓'}${Math.abs(movement)}</small>`:''}</td><td><div class="racer-name"><span class="tiny-avatar" aria-hidden="true">${esc(initials(x.name))}</span><button class="racer-button" data-pick="${esc(x.id)}">${esc(x.name)}${x.id===S.selected?'<span class="you">↗</span>':''}<small>${esc(x.f)}</small></button></div></td><td class="table-role">${x.role==='TL'?'Team leader':'Member'}</td><td>${badge(x.tier)}</td><td class="right points">${fmt(x.total)}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty-table">${!S.loaded?'Standings will appear when the connection is ready.':S.rows.length?'No racers match these filters. Try another name or function.':'No racers have been recorded yet.'}</td></tr>`;$('row-count').textContent=list.length?`${S.page*S.size+1}–${Math.min((S.page+1)*S.size,list.length)} of ${list.length} racers`:'0 racers';$('page-label').textContent=`${S.page+1} / ${pages}`;$('prev-page').disabled=S.page===0;$('next-page').disabled=S.page>=pages-1;$('export').disabled=!list.length}
+function picker(){const options=S.rows.slice().sort((a,b)=>a.name.localeCompare(b.name));$('who').innerHTML='<option value="">Find your name…</option>'+options.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} · ${esc(functionLabel(x))} · ${x.role==='TL'?'TL':'Member'}</option>`).join('');$('who').value=person()?S.selected:''}
+function myRace(){const x=person();if(!x){$('me').innerHTML='<div class="personal-empty"><span aria-hidden="true">↗</span><p>Choose your name to see your points, class and next target.</p></div>';return}const target=nextTarget(x),progress=Math.min(100,x.total/x.rc.t[2]*100),above=S.rows.filter(a=>a.total>x.total).sort((a,b)=>a.total-b.total)[0]; const need = target?.need || []; const raw=Object.entries(x.c.pts).map(([k,p])=>`<div class="output"><span>${esc(LABEL[k])}</span><b>${fmt(x.raw[k])} <small>× ${fmt(p)} pts</small></b></div>`).join('');$('me').innerHTML=`<h3 class="personal-name">${esc(x.name)}</h3><div class="personal-meta">${esc(functionLabel(x))} · ${x.role==='TL'?'Team leader':'Member'}</div><div class="personal-score"><b>${fmt(x.total)}<small>TOTAL POINTS</small></b>${badge(x.tier)}</div><div class="progress-caption"><span>Tier A points progress</span><b>${pct(progress)}%</b></div><div class="bar" role="progressbar" aria-label="Tier A points progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div><div class="tier-stops">${x.rc.t.map((n,i)=>`<span>${'CBA'[i]} · ${reward(x.role,'CBA'[i])} · ${fmt(n)} pts</span>`).join('')}</div><div class="target"><span>${target?'NEXT UP · TIER '+target.tier:'TIER A UNLOCKED'}</span>${target?need.map(n=>`<b>${esc(n)}</b>`).join(' + ')+'<small>Points and required outputs must both be met.</small>':'<b>Top tier reached. Keep setting the pace.</b>'}</div><div class="rank-pair"><div><span>OVERALL POSITION</span><b>#${x.rank}</b> <small>/ ${x.count}</small></div><div><span>${esc(x.f)} POSITION</span><b>#${x.fnRank}</b> <small>/ ${x.fnCount}</small></div></div><div class="outputs">${raw}</div><div class="chase">${above?`<b>${fmt(above.total-x.total)} ${above.total-x.total===1?'point':'points'}</b> to tie ${esc(above.name)} (#${above.rank}). ${passText(x,above.total-x.total)}`:x.total>0?'<b>At the front of the race.</b> Keep the momentum going.':'Your first result puts points on the board.'}</div><button class="quiet share" id="share">Copy my race summary ↗</button><button class="bib-download" id="download-bib">DOWNLOAD MY RACE BIB ↙</button>`}
+function unit(k,n){return n===1?({APD:'APD',OPEN:'Slot',EVENT:'Event',CAMPUS:'Campus',MONEY:'EGP raised'}[k]):LABEL[k]}
+function passText(x,gap){return Object.entries(x.c.pts).map(([k,p])=>{const step=k==='APD'?0.5:k==='MONEY'?0.01:1;const n=(Math.floor(Number((gap/(p*step)).toFixed(6)))+1)*step;return fmt(n)+' '+unit(k,n)}).join(' or ')+' to pass on points.'}
+function filtered(){const key=S.tab==='ALL'?'rank':'fnRank';return S.rows.filter(x=>(S.tab==='ALL'||x.f===S.tab)&&(S.role==='ALL'||x.role===S.role)&&(S.tier==='ALL'||(S.tier==='NONE'?!x.tier:x.tier===S.tier))&&[x.name,functionLabel(x),x.role,x.role==='TL'?'MM Team Leader':'Member'].join(' ').toLowerCase().includes(S.query.toLowerCase())).sort((a,b)=>a[key]-b[key]||a.name.localeCompare(b.name))}
+function leaderboard(){document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.fn===S.tab);b.setAttribute('aria-pressed',String(b.dataset.fn===S.tab))});const list=filtered(),pages=Math.max(1,Math.ceil(list.length/S.size));S.page=Math.min(S.page,pages-1);const part=list.slice(S.page*S.size,(S.page+1)*S.size),key=S.tab==='ALL'?'rank':'fnRank',pm=S.prev?new Map(S.prev.map(x=>[x.id,x])):null;$('rows').innerHTML=part.length?part.map(x=>{const prev=pm?.get(x.id),movement=prev?prev[key]-x[key]:0;return `<tr class="${x.id===S.selected?'selected':''}"><td class="rank ${x[key]===1?'first':''}">${String(x[key]).padStart(2,'0')}${movement?`<small class="${movement<0?'down':''}" title="Position change since saved snapshot">${movement>0?'↑':'↓'}${Math.abs(movement)}</small>`:''}</td><td><div class="racer-name"><span class="tiny-avatar" aria-hidden="true">${esc(initials(x.name))}</span><button class="racer-button" data-pick="${esc(x.id)}">${esc(x.name)}${x.id===S.selected?'<span class="you">↗</span>':''}<small>${esc(functionLabel(x))}</small></button></div></td><td class="table-role">${x.role==='TL'?'Team leader':'Member'}</td><td>${badge(x.tier)}</td><td class="right points">${fmt(x.total)}</td></tr>`}).join(''):`<tr><td colspan="5" class="empty-table">${!S.loaded?'Standings will appear when the connection is ready.':S.rows.length?'No racers match these filters. Try another name or function.':'No racers have been recorded yet.'}</td></tr>`;$('row-count').textContent=list.length?`${S.page*S.size+1}–${Math.min((S.page+1)*S.size,list.length)} of ${list.length} racers`:'0 racers';$('page-label').textContent=`${S.page+1} / ${pages}`;$('prev-page').disabled=S.page===0;$('next-page').disabled=S.page>=pages-1;$('export').disabled=!list.length}
 const runnerSVG='<svg class="runner" viewBox="0 0 32 32" aria-hidden="true"><circle cx="20" cy="5" r="3" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m17 10-5 7 7 4-4 8M16 11l6 5 5-3M15 12l-7 1-4 5M13 17l-3 7-7 2"/></g></svg>';
-function renderLanes(){$('functions').hidden=!S.rows.length;$('lanes').innerHTML=lanes(S.rows).filter(x=>x.count).map((x,i)=>`<button class="function-lane" data-function="${x.f}" aria-label="View ${x.f} leaderboard"><div class="lane-name"><span>${String(i+1).padStart(2,'0')}</span><div><b>${x.f}</b><small>${x.count} RACERS / ${x.qualified} TIERED</small></div></div><div class="lane-track"><i class="lane-fill" style="width:${x.progress}%"></i>${runnerSVG.replace('class="runner"','class="runner" style="left:'+x.progress+'%"')}<span class="finish-line" aria-hidden="true"></span></div><div class="lane-numbers"><b>${pct(x.progress)}<small class="sr">percent</small>%</b><small>${fmt(x.total)} PTS · VIEW GRID ↗</small></div></button>`).join('')}
+function renderLanes(laneResults){$('functions').hidden=!S.rows.length;$('lanes').innerHTML=laneResults.filter(x=>x.count).map((x,i)=>`<button class="function-lane" data-function="${x.f}" aria-label="View ${x.f} leaderboard"><div class="lane-name"><span>${String(i+1).padStart(2,'0')}</span><div><b>${x.f}</b><small>${x.count} RACERS / ${x.qualified} TIERED</small></div></div><div class="lane-track"><i class="lane-fill" style="width:${x.progress}%"></i>${runnerSVG.replace('class="runner"','class="runner" style="left:'+x.progress+'%"')}<span class="finish-line" aria-hidden="true"></span></div><div class="lane-numbers"><b>${pct(x.progress)}<small class="sr">percent</small>%</b><small>${fmt(x.total)} PTS · VIEW GRID ↗</small></div></button>`).join('')}
 function status(){
  if(S.stale&&!S.loaded){$('champion').removeAttribute('aria-busy');$('champion').innerHTML='<div class="placeholder">Standings are temporarily unavailable.</div>';}
  $('connection').className='connection '+(S.stale?'error':S.loaded?'live':'');
- $('connection').innerHTML='<i></i>'+esc(S.stale?'Reconnecting':S.loaded?'Live standings':'Connecting');
+ $('connection').innerHTML='<i></i>'+esc(S.stale?(S.failures?'Reconnecting':'Older snapshot'):S.loaded?'Live standings':'Connecting');
  $('sync').textContent=S.loaded?'Last synced '+dateText(S.receivedAt):S.stale?'Waiting for standings.':'Getting the latest standings…';
  const notes=[];
- if(S.stale)notes.push(S.loaded?'Connection interrupted. Showing the latest available standings.':'Standings are temporarily unavailable. Please try again shortly.');
- if(S.warnings.length)notes.push('Some results are unavailable. Standings may be incomplete.');
+ if(S.stale && !S.failures && S.loaded)notes.push('Connected. The latest source snapshot is over three minutes old.');
+ else if(S.stale)notes.push(S.loaded?'Connection interrupted. Showing the latest available standings.':'Standings are temporarily unavailable. Please try again shortly.');
+ if(S.warnings.length)notes.push(...S.warnings);
+ if(S.baselineWarning)notes.push(S.baselineWarning);
  $('notice').hidden=!notes.length;$('notice').className='notice';
  $('notice').innerHTML=notes.map(esc).join('<br>')+(S.stale?' <button id="retry">Try again ↻</button>':'');
  $('source-meta').textContent=S.stale?'Reconnecting automatically':document.hidden?'Updates paused':'Live updates · 60s';
 }
-function render(){totals();champion();movers();picker();myRace();leaderboard();renderLanes();renderScenario();renderDuel();status()}
+function render(){const laneResults=lanes(S.rows);totals(laneResults);champion();movers();picker();myRace();leaderboard();renderLanes(laneResults);renderScenario();renderDuel();status()}
 function select(id,scroll=false){if(id!==S.selected){S.plan={};S.rival='';}S.selected=id;storage.set('selected',id);$('who').value=id;myRace();leaderboard();renderScenario();renderDuel();if(scroll)$('personal').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 function tick(){const now=Date.now(),before=now<CONFIG.start,after=now>CONFIG.end,remaining=Math.max(0,Math.floor(((before?CONFIG.start:CONFIG.end)-now)/1000)),d=Math.floor(remaining/86400),h=Math.floor(remaining%86400/3600),m=Math.floor(remaining%3600/60);$('clock').innerHTML=`${String(d).padStart(2,'0')}<small>D</small> ${String(h).padStart(2,'0')}<small>H</small> ${String(m).padStart(2,'0')}<small>M</small>`;$('count-label').textContent=before?'STARTING IN':after?'CAMPAIGN ENDED':'TIME REMAINING';$('race-phase').textContent=before?'The starting line awaits':after?'Latest recorded standings':remaining<172800?'The final stretch':'Campaign in progress';const pct=Math.max(0,Math.min(100,(now-CONFIG.start)/(CONFIG.end-CONFIG.start)*100));$('time-fill').style.width=pct+'%';$('elapsed').textContent=Math.floor(pct)+'% elapsed';if(S.generatedAt&&!S.stale&&Date.now()-Date.parse(S.generatedAt)>180000){S.stale=true;status()}}
 function schedule(){clearTimeout(timer);if(!document.hidden)timer=setTimeout(load,Math.min(CONFIG.refresh*2**Math.min(S.failures,3),480000))}
 async function load(){if(S.busy)return;S.busy=true;const refresh=$('refresh');refresh.disabled=true;refresh.classList.add('spin');const current=new AbortController();controller=current;const timeout=setTimeout(()=>current.abort(),18000);try{const res=await fetch(CONFIG.url,{signal:current.signal,cache:'no-store',credentials:'omit'});if(!res.ok)throw Error('HTTP '+res.status);const payload=parsePayload(await res.json());if(controller!==current)return;Object.assign(S,payload,{loaded:true,receivedAt:new Date().toISOString(),stale:false,failures:0});if(payload.generatedAt&&Date.now()-Date.parse(payload.generatedAt)>180000)S.stale=true;render();}catch(e){if(controller===current){S.failures++;S.stale=true;status();console.warn('Standings unavailable:',e.message)}}finally{clearTimeout(timeout);if(controller===current){S.busy=false;controller=null;refresh.disabled=false;refresh.classList.remove('spin');schedule()}}}
-function csv(){const list=filtered();const cell=s=>'"'+String(/^[=+\-@\t\r]/.test(String(s))?"'"+s:s).replace(/"/g,'""')+'"';const text=[['Overall rank','Function rank','Name','Function','Role','Tier','Points',...Object.keys(LABEL)],...list.map(x=>[x.rank,x.fnRank,x.name,x.f,x.role,x.tier,x.total,...Object.keys(LABEL).map(k=>x.raw[k]??'')])].map(row=>row.map(cell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='november-race-'+S.tab.toLowerCase()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function csv(){const list=filtered();const cell=s=>'"'+String(/^[=+\-@\t\r]/.test(String(s))?"'"+s:s).replace(/"/g,'""')+'"';const text=[['Overall rank','Function rank','Name','Function','Track','Role','Tier','Points',...Object.keys(LABEL)],...list.map(x=>[x.rank,x.fnRank,x.name,x.f,x.track,x.role,x.tier,x.total,...Object.keys(LABEL).map(k=>x.raw[k]??'')])].map(row=>row.map(cell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='november-race-'+S.tab.toLowerCase()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function how() {
   function describe(rule) {
     return rule.t.map((points, i) => {
@@ -361,9 +368,10 @@ function how() {
     };
 
     return `<tr><td><b>${f}</b></td><td>${weights}</td>` +
-      `<td>${describeRole('M')}</td><td>${describeRole('TL')}</td></tr>`;)
+      `<td>${describeRole('M')}</td><td>${describeRole('TL')}</td></tr>`;
+  }).join('');
 }
-  function renderScenario(){const x=person();$('pitwall').hidden=!x;if(!x){$('scenario').innerHTML='';return}const keys=Object.keys(x.c.pts);$('scenario').innerHTML=`<p class="caption">Add a few results. See where you could land.</p><div class="scenario-controls">${keys.map(k=>`<div class="result-stepper"><label for="plan-${k}">+ ${esc(LABEL[k])}</label><button data-step="${k}" data-direction="-1" aria-label="Decrease extra ${LABEL[k]}">−</button><input id="plan-${k}" data-plan="${k}" type="number" min="0" max="1000000" step="${k==='MONEY'?'any':'1'}" inputmode="decimal" value="${S.plan[k]||0}" aria-label="Extra ${LABEL[k]}"><button data-step="${k}" data-direction="1" aria-label="Increase extra ${LABEL[k]}">+</button></div>`).join('')}</div><div class="scenario-result" id="scenario-result" aria-live="polite"></div><p class="simulation-note">SIMULATION / Does not change your results.<br>Everyone else's score stays fixed in this projection.</p>`;updateScenario()}
+  function renderScenario(){const x=person();$('pitwall').hidden=!x;if(!x){$('scenario').innerHTML='';return}const keys=Object.keys(x.c.pts);$('scenario').innerHTML=`<p class="caption">Add a few results. See where you could land.</p><div class="scenario-controls">${keys.map(k=>`<div class="result-stepper"><label for="plan-${k}">+ ${esc(LABEL[k])}</label><button data-step="${k}" data-direction="-1" aria-label="Decrease extra ${LABEL[k]}">−</button><input id="plan-${k}" data-plan="${k}" type="number" min="0" max="1000000" step="${k==='MONEY'?'any':k==='APD'?'0.5':'1'}" inputmode="decimal" value="${S.plan[k]||0}" aria-label="Extra ${LABEL[k]}"><button data-step="${k}" data-direction="1" aria-label="Increase extra ${LABEL[k]}">+</button></div>`).join('')}</div><div class="scenario-result" id="scenario-result" aria-live="polite"></div><p class="simulation-note">SIMULATION / Does not change your results.<br>Everyone else's score stays fixed in this projection.</p>`;updateScenario()}
 function updateScenario(){const x=person();if(!x)return;const el=$('scenario-result');try{const p=project(x,S.plan,S.rows),target=nextTarget(p),active=Object.values(S.plan).some(n=>n>0),positions=x.rank-p.rank;el.innerHTML=`<span class="projection-label">${active?'PROJECTED FINISH':'YOUR CURRENT STARTING POINT'}</span><div class="projected-numbers"><div>${fmt(p.total)}<small>POINTS</small></div><div>#${p.rank}<small>OVERALL</small></div><div>${p.tier||'—'}<small>CLASS</small></div></div><p>${active?(positions>0?'<b>Up '+positions+' position'+(positions===1?'':'s')+'.</b> ':'<b>Keep building.</b> ')+(p.tier!==x.tier&&p.tier?'<b>Class '+p.tier+' unlocked.</b> ':''):'Start with the + buttons or enter a number. '}${target?'Next class '+target.tier+': '+target.need.join(' + ')+ ' still needed.':'<b>Top class reached.</b>'}</p><button class="reset-plan" id="reset-plan">RESET THE PLAN ↺</button>`}catch{el.innerHTML='<p>Enter valid, non-negative numbers to run the simulation.</p>'}}
 function chosenRival(x){const available=S.rows.filter(a=>a.id!==x.id);return available.find(a=>a.id===S.rival)||available.filter(a=>a.total>x.total).sort((a,b)=>a.total-b.total)[0]||available[0]}
 function renderDuel(){const x=person();const y=x?chosenRival(x):null;$('duel').hidden=!y;if(!y){$('duel-content').innerHTML='';return}S.rival=y.id;const gap=Math.abs(x.total-y.total),share=x.total+y.total?x.total/(x.total+y.total)*100:50;const card=(r,label)=>`<div class="duel-racer"><span>${label}</span><h3>${esc(r.name)}</h3><small>${esc(r.f)} / ${r.role==='TL'?'TEAM LEADER':'MEMBER'} / CLASS ${r.tier||'—'}</small><div><b>${fmt(r.total)}</b><span>POINTS<br>OVERALL #${r.rank}</span></div></div>`;$('duel-content').innerHTML=`<div class="duel-controls"><label for="rival">CHOOSE YOUR RIVAL</label><select id="rival">${S.rows.filter(r=>r.id!==x.id).slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<option value="${esc(r.id)}" ${r.id===y.id?'selected':''}>${esc(r.name)} / ${esc(r.f)}</option>`).join('')}</select><button class="quiet" id="nearest-rival">NEAREST AHEAD ↗</button></div><div class="duel-ring">${card(x,'YOUR BIB')}<div class="duel-centre"><span>VS</span><b>${fmt(gap)}</b><small>POINT GAP</small></div>${card(y,'THE CHALLENGE')}</div><div class="duel-gap" aria-label="${esc(x.name)} has ${pct(share)} percent of the combined points"><i style="width:${share}%"></i></div><p class="duel-note">${x.total===y.total?'<b>Level on points.</b> The next result breaks the tie.':x.total<y.total?'<b>'+fmt(gap)+' points to draw level.</b> '+passText(x,gap):'<b>'+fmt(gap)+' points ahead.</b> Keep your foot on the gas.'} ${x.f!==y.f?'Different functions use different point weights and targets.':''}</p>`;$('nearest-rival').disabled=!S.rows.some(r=>r.total>x.total)}
@@ -373,7 +381,7 @@ $('screen-toggle').onclick=()=>{const on=document.body.classList.toggle('big-scr
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('big-screen')){$('screen-toggle').click()}});
 document.addEventListener('input',e=>{if(!e.target.matches('[data-plan]'))return;const n=Number(e.target.value);S.plan[e.target.dataset.plan]=e.target.validity.valid&&Number.isFinite(n)&&n>=0?n:NaN;if(!e.target.validity.valid){$('scenario-result').innerHTML='<p>Use a number between 0 and 1,000,000.</p>';return}updateScenario()});
 document.addEventListener('change',e=>{if(e.target.id==='rival'){S.rival=e.target.value;renderDuel()}});
-document.addEventListener('click',e=>{const step=e.target.closest('[data-step]');if(step){const k=step.dataset.step,delta=k==='MONEY'?1000:1;S.plan[k]=Math.max(0,Math.min(1000000,(Number(S.plan[k])||0)+delta*Number(step.dataset.direction)));$('plan-'+k).value=S.plan[k];updateScenario()}if(e.target.id==='reset-plan'){S.plan={};renderScenario()}if(e.target.id==='nearest-rival'){S.rival='';renderDuel()}});
+document.addEventListener('click',e=>{const step=e.target.closest('[data-step]');if(step){const k=step.dataset.step,delta=k==='MONEY'?1000:k==='APD'?0.5:1;S.plan[k]=Math.max(0,Math.min(1000000,(Number(S.plan[k])||0)+delta*Number(step.dataset.direction)));$('plan-'+k).value=S.plan[k];updateScenario()}if(e.target.id==='reset-plan'){S.plan={};renderScenario()}if(e.target.id==='nearest-rival'){S.rival='';renderDuel()}});
 $('tabs').innerHTML=['ALL',...FUNCTIONS].map(f=>`<button data-fn="${f}" aria-pressed="${f==='ALL'}" class="${f==='ALL'?'on':''}">${f==='ALL'?'Overall':f}</button>`).join('');
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-fn]');if(b){S.tab=b.dataset.fn;S.page=0;leaderboard()}});
 $('search').addEventListener('input',e=>{S.query=e.target.value;S.page=0;leaderboard()});
@@ -382,7 +390,7 @@ $('prev-page').onclick=()=>{S.page--;leaderboard()};$('next-page').onclick=()=>{
 document.addEventListener('click',async e=>{const pick=e.target.closest('[data-pick]'),fn=e.target.closest('[data-function]');if(pick)select(pick.dataset.pick,true);if(fn){S.tab=fn.dataset.function;S.page=0;leaderboard();$('leaderboard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}if(e.target.id==='retry')load();if(e.target.id==='share'){const x=person();if(!x)return;const text=`November Race | ${x.name} · ${x.f}\n${fmt(x.total)} points · ${x.tier?'Tier '+x.tier:'No tier yet'} · Overall #${x.rank}/${x.count}\n${S.stale?'Last received data · ':''}${S.generatedAt?'Updated: '+dateText(S.generatedAt):'Last synced: '+dateText(S.receivedAt)}`;try{await navigator.clipboard.writeText(text);toast('Race summary copied.')}catch{toast('Clipboard is unavailable in this browser.')}}});
 document.querySelectorAll('.navitem').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.navitem').forEach(x=>x.classList.toggle('active',x===a))}));
 document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(document.hidden){$('source-meta').textContent='Refresh paused while away';}else{tick();load()}});window.addEventListener('online',()=>{load()});
-how();tick();setInterval(tick,1000);load();
+how();tick();setInterval(()=>{if(!document.hidden)tick()},15000);load();
 
 const lcLogo=$('lc-logo');lcLogo.addEventListener('error',()=>lcLogo.hidden=true);if(lcLogo.complete&&!lcLogo.naturalWidth)lcLogo.hidden=true;
 </script></body></html>
