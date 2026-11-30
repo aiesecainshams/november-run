@@ -48,7 +48,7 @@ const FN = {
   },
 
   IGV: {
-    pts: { APD: 4, OPEN: 5 },
+    pts: { APD: 3, OPEN: 5 },
 
   },
 
@@ -107,9 +107,9 @@ function rank(list,key){const a=[...list].sort((a,b)=>b.total-a.total||a.name.lo
 // MM rules. The existing FN object still supplies member rules and point weights.
 const IGV_TRACKS = {
   CONS: {
-    pts: { APD: 4 },
-    M:  { t: [36, 48, 64] },
-    TL: { t: [100, 140, 180] }
+    pts: { APD: 3 },
+    M:  { t: [27, 36, 48] },
+    TL: { t: [75, 105, 135] }
   },
   RAISING: {
     pts: { OPEN: 5 },
